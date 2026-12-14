@@ -1,3 +1,3 @@
 # Merkwerk
 interaktives ki gesteuertes whiteboard 
-version 2
+version 3 mit gratis ki mit puter
