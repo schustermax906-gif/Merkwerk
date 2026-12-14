@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="de" class="dark">
+<head>
+<meta charset="utf-8">
+<title>Knowie</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Knowie">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#14171c">
+<link rel="apple-touch-icon" id="ico" href="">
+<style>
+:root{--dot:rgba(255,255,255,.11);--tx:#eef0f4;--mut:#9aa3b2;--glass:rgba(32,36,46,.62);--bd:rgba(255,255,255,.14);--ac:#7c8cff;--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px)}
+html:not(.dark){--dot:rgba(0,0,0,.14);--tx:#1c1c1e;--mut:#6b7280;--glass:rgba(255,255,255,.72);--bd:rgba(0,0,0,.1)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#14171c;font:15px -apple-system,system-ui,sans-serif;color:var(--tx);overscroll-behavior:none;-webkit-user-select:none;user-select:none}
+html:not(.dark),html:not(.dark) body{background:#f6f3ea}
+#cv{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
+.g{background:var(--glass);-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);border:1px solid var(--bd);border-radius:18px;color:var(--tx)}
+.b{background:none;border:0;color:inherit;font:inherit;padding:8px 10px;border-radius:12px;min-width:38px;height:38px;cursor:pointer}
+.b.on{background:var(--ac);color:#fff}
+#top{position:fixed;left:8px;right:8px;top:calc(var(--sat) + 8px);display:flex;justify-content:space-between;gap:6px;z-index:5}
+#top .g{display:flex;align-items:center;padding:3px}
+#brd{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:48%;font-weight:600}
+#sub{position:fixed;left:50%;transform:translateX(-50%);top:calc(var(--sat) + 62px);max-width:92%;padding:8px 14px;font-size:14px;z-index:4;text-align:center;display:none}
+#bot{position:fixed;left:8px;right:8px;bottom:calc(var(--sab) + 8px);z-index:5;display:flex;flex-direction:column;gap:6px;max-width:760px;margin:auto}
+#chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+.chip{flex:none;padding:7px 12px;border-radius:99px;font-size:13px;border:1px solid var(--bd);background:var(--glass);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);color:var(--tx);cursor:pointer}
+#bar{display:flex;align-items:center;padding:4px;gap:2px}
+#q{flex:1;min-width:0;background:none;border:0;outline:0;color:inherit;font:inherit;font-size:16px;padding:8px;-webkit-user-select:text;user-select:text}
+#q::placeholder{color:var(--mut)}
+#pop{padding:10px;display:none;flex-direction:column;gap:10px}
+#pop.open{display:flex}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.sw{width:28px;height:28px;border-radius:50%;border:2px solid var(--bd);cursor:pointer}
+.sw.on{outline:2px solid var(--ac);outline-offset:2px}
+.sw.auto{background:linear-gradient(135deg,#fff 50%,#222 50%)}
+#dr{position:fixed;top:calc(var(--sat) + 8px);bottom:calc(var(--sab) + 8px);left:8px;width:min(320px,86vw);z-index:8;padding:12px;display:flex;flex-direction:column;gap:8px;transform:translateX(-110%);transition:transform .25s}
+#dr.open{transform:none}
+#dr input{width:100%;padding:9px 10px;border-radius:12px;border:1px solid var(--bd);background:transparent;color:inherit;font-size:16px;-webkit-user-select:text;user-select:text}
+#bl{flex:1;overflow:auto;display:flex;flex-direction:column;gap:4px}
+.bi{display:flex;align-items:center;padding:8px 10px;border-radius:12px;cursor:pointer;gap:6px}
+.bi.on{background:rgba(124,140,255,.25)}.bi span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bi small{color:var(--mut)}
+dialog{border:1px solid var(--bd);border-radius:20px;background:var(--glass);-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);color:var(--tx);width:min(380px,92vw);padding:18px}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+dialog input{width:100%;padding:10px;margin:6px 0 12px;border-radius:12px;border:1px solid var(--bd);background:transparent;color:inherit;font-size:16px;-webkit-user-select:text;user-select:text}
+#toast{position:fixed;left:50%;top:calc(var(--sat) + 70px);transform:translateX(-50%);z-index:20;padding:10px 16px;font-size:14px;display:none;max-width:90%;text-align:center}
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+<div id="top">
+ <div class="g"><button class="b" id="brd">Your Boards ▾</button></div>
+ <div class="g">
+  <button class="b" id="pl" title="Play/Pause">▶</button>
+  <button class="b" id="snd" title="Ton">🔊</button>
+  <button class="b" id="spd" title="Tempo">1x</button>
+  <button class="b" id="fol" title="Follow">◎</button>
+  <button class="b" id="set" title="Einstellungen">⚙</button>
+ </div>
+</div>
+<div id="sub" class="g"></div>
+<div id="toast" class="g"></div>
+<aside id="dr" class="g">
+ <b>Your Boards</b>
+ <input id="sq" placeholder="Boards suchen…">
+ <div class="row"><button class="b on" id="nb">＋ Neues Board</button><button class="b g" id="png">PNG</button><button class="b g" id="pdf">Download as PDF</button></div>
+ <div id="bl"></div>
+</aside>
+<div id="bot">
+ <div id="chips"></div>
+ <div id="pop" class="g">
+  <div class="row" id="tools">
+   <button class="b" data-t="pen">✏️ Stift</button><button class="b" data-t="text">T Text</button><button class="b" data-t="eraser">⌫ Radierer</button>
+   <button class="b g" id="undo">↶</button><button class="b g" id="z100">100%</button>
+  </div>
+  <div class="row" id="cols"></div>
+  <div class="row" id="wid"><button class="b" data-w="2">Fein</button><button class="b" data-w="4">Mittel</button><button class="b" data-w="8">Dick</button></div>
+  <div class="row"><button class="b" id="ponly">☝︎ Pencil Only: aus</button></div>
+ </div>
+ <div id="bar" class="g">
+  <button class="b" id="plus" title="Bild">＋</button>
+  <button class="b" id="pen" title="Werkzeuge">🖊</button>
+  <input id="q" placeholder="Ask anything..." enterkeyhint="send" autocomplete="off">
+  <button class="b" id="mic" title="Sprache">🎙</button>
+  <button class="b on" id="send" title="Senden">➤</button>
+ </div>
+</div>
+<input type="file" id="file" accept="image/*" hidden>
+<dialog id="dlg">
+ <b>Einstellungen</b><br><br>
+ <label>Gemini API-Key</label>
+ <input id="key" type="password" placeholder="AIza… (bleibt nur in deinem Browser)" autocomplete="off">
+ <div class="row"><button class="b g" id="thm">☾/☀ Dunkel/Hell</button><button class="b on" id="ok">Fertig</button></div>
+ <div class="row" style="margin-top:12px"><button class="b g" id="pt">🆓 Gratis-KI verbinden (Puter)</button></div>
+ <p style="color:var(--mut);font-size:12px;margin:10px 0 0">Ohne Key nutzt Knowie die Gratis-KI über Puter (kostenloses Puter-Konto, Login-Fenster beim ersten Mal). Bekannte Themen löst der Offline-Solver sofort.</p>
+</dialog>
+<script>
+"use strict";
+const $=s=>document.querySelector(s),LS=localStorage,DOC=document.documentElement;
+const S={items:[],cam:{x:16,y:120,z:1},tool:'pen',color:'auto',w:4,pencil:false,speed:1,sound:true,follow:true,paused:false,playing:false,key:'',boards:[],cur:null,run:0,focus:null,last:null};
+const ld=(k,d)=>{try{const v=JSON.parse(LS.getItem(k));return v==null?d:v}catch(e){return d}};
+const toast=(m,ms=2800)=>{const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display='none',ms)};
+const dk=()=>DOC.classList.contains('dark'),bg=()=>dk()?'#14171c':'#f6f3ea',col=c=>c==='auto'?(dk()?'#f4f1e8':'#1c1c1e'):c;
+const FONT='"Segoe Print","Bradley Hand","Chalkboard SE","Comic Sans MS",cursive';
+const cv=$('#cv'),ctx=cv.getContext('2d');let dirty=1,dpr=1;
+function rs(){dpr=Math.min(devicePixelRatio||1,2);cv.width=innerWidth*dpr;cv.height=innerHeight*dpr;dirty=1}
+addEventListener('resize',rs);
+addEventListener('error',e=>toast('Fehler: '+(e.message||'unbekannt')));
+addEventListener('unhandledrejection',e=>console.warn(e.reason));
+['gesturestart','gesturechange'].forEach(n=>document.addEventListener(n,e=>e.preventDefault()));
+/* ---------- Zeichnen ---------- */
+function paint(c,items){c.lineCap=c.lineJoin='round';for(const it of items){
+ if(it.k==='img'){if(it.el&&it.el.complete&&it.el.naturalWidth)c.drawImage(it.el,it.x,it.y,it.w,it.h);continue}
+ if(it.prog===0)continue;
+ if(it.k==='text'){c.fillStyle=col(it.c);c.font=it.size+'px '+FONT;c.textBaseline='top';c.fillText(it.s.slice(0,Math.ceil(it.s.length*(it.prog??1))),it.x,it.y);continue}
+ const p=it.pts,n=Math.min(p.length,Math.max(2,Math.ceil(p.length*(it.prog??1))));
+ c.strokeStyle=col(it.c);c.lineWidth=it.w;c.beginPath();c.moveTo(p[0][0],p[0][1]);for(let i=1;i<n;i++)c.lineTo(p[i][0],p[i][1]);if(p.length===1)c.lineTo(p[0][0]+.1,p[0][1]);c.stroke()}}
+function loop(){
+ if(S.focus&&S.follow&&!S.paused){const z=S.cam.z;S.cam.x+=(innerWidth/2-S.focus[0]*z-S.cam.x)*.08;S.cam.y+=(innerHeight*.45-S.focus[1]*z-S.cam.y)*.08;dirty=1}
+ if(dirty){dirty=0;const {x,y,z}=S.cam;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle=bg();ctx.fillRect(0,0,innerWidth,innerHeight);
+  const st=40*z;if(st>9){ctx.strokeStyle=dk()?'rgba(140,175,255,.16)':'rgba(50,100,210,.25)';ctx.lineWidth=1;ctx.beginPath();for(let i=((x%st)+st)%st;i<innerWidth;i+=st){const r=Math.round(i)+.5;ctx.moveTo(r,0);ctx.lineTo(r,innerHeight)}for(let j=((y%st)+st)%st;j<innerHeight;j+=st){const r=Math.round(j)+.5;ctx.moveTo(0,r);ctx.lineTo(innerWidth,r)}ctx.stroke()}
+  ctx.setTransform(dpr*z,0,0,dpr*z,dpr*x,dpr*y);paint(ctx,S.items)}
+ requestAnimationFrame(loop)}
+function bounds(){let x1=1e9,y1=1e9,x2=-1e9,y2=-1e9;const a=(x,y)=>{x1=Math.min(x1,x);y1=Math.min(y1,y);x2=Math.max(x2,x);y2=Math.max(y2,y)};
+ for(const i of S.items){if(i.k==='path')i.pts.forEach(p=>a(p[0],p[1]));else if(i.k==='text'){a(i.x,i.y);a(i.x+i.s.length*i.size*.55,i.y+i.size*1.3)}else{a(i.x,i.y);a(i.x+i.w,i.y+i.h)}}
+ return S.items.length?{x1,y1,x2,y2}:{x1:0,y1:0,x2:0,y2:0}}
+function snap(mime='image/jpeg',q=.8,maxd=1600){if(!S.items.length)return null;const b=bounds(),pad=40,w=b.x2-b.x1+pad*2,h=b.y2-b.y1+pad*2,k=Math.min(2,maxd/Math.max(w,h));
+ const c=document.createElement('canvas');c.width=Math.ceil(w*k);c.height=Math.ceil(h*k);const x=c.getContext('2d');x.fillStyle=bg();x.fillRect(0,0,c.width,c.height);x.setTransform(k,0,0,k,(pad-b.x1)*k,(pad-b.y1)*k);paint(x,S.items);return c.toDataURL(mime,q)}
+/* ---------- Boards ---------- */
+let st_;const save=()=>{clearTimeout(st_);st_=setTimeout(doSave,400)};
+function doSave(){try{const b=S.cur;b.items=S.items.map(i=>i.k==='img'?{k:'img',src:i.src,x:i.x,y:i.y,w:i.w,h:i.h}:i);b.ts=Date.now();LS.setItem('knowie.boards',JSON.stringify(S.boards));renderList()}catch(e){toast('Speicher voll – Board nicht gespeichert')}}
+const hyd=i=>{if(i.k==='img'){i.el=new Image();i.el.onload=()=>dirty=1;i.el.src=i.src}return i};
+function openBoard(b){S.cur=b;S.items=(b.items||[]).map(hyd);S.stopAll();$('#brd').textContent=b.title+' ▾';LS.setItem('knowie.cur',b.id);dirty=1;renderList()}
+function newBoard(){const b={id:Date.now(),title:'Board '+(S.boards.length+1),items:[],ts:Date.now()};S.boards.unshift(b);openBoard(b);doSave();$('#dr').classList.remove('open')}
+function renderList(){const q=$('#sq').value.toLowerCase(),l=$('#bl');l.innerHTML='';S.boards.filter(b=>b.title.toLowerCase().includes(q)).forEach(b=>{const d=document.createElement('div');d.className='bi'+(b===S.cur?' on':'');d.innerHTML='<span></span><small>'+new Date(b.ts).toLocaleDateString('de-DE')+'</small><button class="b" style="min-width:30px;padding:4px">✕</button>';d.firstChild.textContent=b.title;
+ d.onclick=e=>{if(e.target.tagName==='BUTTON'){if(confirm('Board löschen?')){S.boards=S.boards.filter(x=>x!==b);if(!S.boards.length)return newBoard();if(b===S.cur)openBoard(S.boards[0]);doSave()}}else{openBoard(b);$('#dr').classList.remove('open')}};l.appendChild(d)})}
+$('#sq').oninput=renderList;$('#nb').onclick=newBoard;
+$('#brd').onclick=()=>$('#dr').classList.toggle('open');
+const fname=()=>(S.cur.title||'knowie').replace(/[^\w\-äöüÄÖÜß ]/g,'_');
+$('#png').onclick=()=>{const d=snap('image/png',1,2400);if(!d)return toast('Tafel ist leer');const a=document.createElement('a');a.href=d;a.download=fname()+'.png';a.click()};
+$('#pdf').onclick=async()=>{const d=snap('image/png',1,2400);if(!d)return toast('Tafel ist leer');
+ try{if(!window.jspdf)await new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';s.onload=ok;s.onerror=no;document.head.appendChild(s)});
+ const im=new Image();im.src=d;await im.decode();const w=im.width,h=im.height,p=new window.jspdf.jsPDF({orientation:w>h?'l':'p',unit:'px',format:[w,h]});p.addImage(d,'PNG',0,0,w,h);p.save(fname()+'.pdf')}catch(e){toast('PDF-Export fehlgeschlagen (offline?)')}};
+/* ---------- Eingabe: Pointer, Pencil Only ---------- */
+const P=new Map();let cur=null,mode=null,g=null,tw=null,hinted=0;
+const W=(x,y)=>[(x-S.cam.x)/S.cam.z,(y-S.cam.y)/S.cam.z];
+const canDraw=e=>e.pointerType==='pen'||(e.pointerType==='touch'&&!S.pencil)||(e.pointerType==='mouse'&&(!S.pencil||e.shiftKey));
+function erase(w){const r=16/S.cam.z,n=S.items.length;S.items=S.items.filter(i=>{if(i.k==='path')return !i.pts.some(p=>Math.hypot(p[0]-w[0],p[1]-w[1])<r);if(i.k==='text')return !(w[0]>i.x-r&&w[0]<i.x+i.s.length*i.size*.55+r&&w[1]>i.y-r&&w[1]<i.y+i.size*1.3+r);return !(w[0]>i.x&&w[0]<i.x+i.w&&w[1]>i.y&&w[1]<i.y+i.h)});if(S.items.length!==n){dirty=1;save()}}
+function startG(){mode='g';const [a,b]=[...P.values()];g={d:Math.hypot(a.x-b.x,a.y-b.y)||1,z:S.cam.z,wp:W((a.x+b.x)/2,(a.y+b.y)/2)}}
+cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);P.set(e.pointerId,{x:e.clientX,y:e.clientY});closePop();S.focus=null;
+ if(P.size>=2){if(cur&&mode==='draw'){S.items.splice(S.items.indexOf(cur),1);cur=null}startG();return}
+ if(canDraw(e)){const w=W(e.clientX,e.clientY);
+  if(S.tool==='pen'){mode='draw';cur={k:'path',pts:[w],c:S.color,w:S.w};S.items.push(cur);dirty=1}
+  else if(S.tool==='eraser'){mode='erase';erase(w)}else{mode='text';tw=w}}
+ else{mode='pan';if(e.pointerType==='mouse'&&S.pencil&&!hinted){hinted=1;toast('Pencil Only: Maus verschiebt die Tafel – mit gedrückter Shift-Taste simulierst du den Stift.',4500)}
+  else if(e.pointerType==='touch'&&S.pencil&&!hinted){hinted=1;toast('Pencil Only: Finger verschiebt/zoomt, nur der Stift zeichnet.')}}});
+cv.addEventListener('pointermove',e=>{const p=P.get(e.pointerId);if(!p)return;const dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;
+ if(mode==='g'&&P.size>=2){const [a,b]=[...P.values()],z=Math.max(.2,Math.min(4,g.z*Math.hypot(a.x-b.x,a.y-b.y)/g.d));S.cam.z=z;S.cam.x=(a.x+b.x)/2-g.wp[0]*z;S.cam.y=(a.y+b.y)/2-g.wp[1]*z;dirty=1}
+ else if(mode==='pan'){S.cam.x+=dx;S.cam.y+=dy;dirty=1}
+ else if(mode==='draw'&&cur){const w=W(e.clientX,e.clientY),l=cur.pts[cur.pts.length-1];if(Math.hypot(w[0]-l[0],w[1]-l[1])*S.cam.z>1.5){cur.pts.push(w);dirty=1}}
+ else if(mode==='erase')erase(W(e.clientX,e.clientY))});
+const pend=e=>{if(!P.has(e.pointerId))return;P.delete(e.pointerId);
+ if(mode==='text'&&P.size===0&&e.type==='pointerup'){const s=prompt('Text:');if(s){S.items.push({k:'text',x:tw[0],y:tw[1],s,c:S.color,size:Math.round(18+S.w*4)});dirty=1;save()}}
+ if(mode==='draw'&&cur)save();
+ if(P.size<2)g=null;if(mode==='g'&&P.size===1)mode='pan';if(P.size===0){mode=null;cur=null}};
+cv.addEventListener('pointerup',pend);cv.addEventListener('pointercancel',pend);
+cv.addEventListener('wheel',e=>{e.preventDefault();if(e.ctrlKey||e.metaKey){const w=W(e.clientX,e.clientY),z=Math.max(.2,Math.min(4,S.cam.z*Math.exp(-e.deltaY*.01)));S.cam.z=z;S.cam.x=e.clientX-w[0]*z;S.cam.y=e.clientY-w[1]*z}else{S.cam.x-=e.deltaX;S.cam.y-=e.deltaY}dirty=1},{passive:false});
+/* ---------- Bilder ---------- */
+function addImg(f){const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,1200/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+ const src=c.toDataURL('image/jpeg',.82),w=Math.min(420,c.width),h=w*c.height/c.width,p=W(innerWidth/2,innerHeight/2),it={k:'img',src,x:p[0]-w/2,y:p[1]-h/2,w,h};S.items.push(hyd(it));dirty=1;save()};im.src=r.result};r.readAsDataURL(f)}
+$('#plus').onclick=()=>$('#file').click();$('#file').onchange=e=>{if(e.target.files[0])addImg(e.target.files[0]);e.target.value=''};
+addEventListener('paste',e=>{for(const i of e.clipboardData?.items||[])if(i.type.startsWith('image/')){addImg(i.getAsFile());break}});
+/* ---------- Werkzeug-Popover ---------- */
+const closePop=()=>$('#pop').classList.remove('open');
+$('#pen').onclick=()=>$('#pop').classList.toggle('open');
+['auto','#ffd54a','#5ac8fa','#34c759','#ff6b6b','#c58bff'].forEach(c=>{const d=document.createElement('div');d.className='sw'+(c==='auto'?' auto':'');d.dataset.c=c;if(c!=='auto')d.style.background=c;d.onclick=()=>{S.color=c;ui()};$('#cols').appendChild(d)});
+$('#tools').onclick=e=>{const t=e.target.dataset?.t;if(t){S.tool=t;ui()}};
+$('#wid').onclick=e=>{const w=e.target.dataset?.w;if(w){S.w=+w;ui()}};
+$('#undo').onclick=()=>{S.items.pop();dirty=1;save()};
+$('#z100').onclick=()=>{Object.assign(S.cam,{x:16,y:120,z:1});dirty=1};
+$('#ponly').onclick=()=>{S.pencil=!S.pencil;ui();setS();toast(S.pencil?'Pencil Only an: nur der Stift zeichnet, Finger verschiebt/zoomt':'Pencil Only aus: auch Finger zeichnen')};
+/* ---------- Offline-Solver ---------- */
+const tx=(x,y,text,color='auto',size=30)=>({type:'text',x,y,text,color,size}),ln=(x1,y1,x2,y2,color='auto')=>({type:'line',x1,y1,x2,y2,color}),rc=(x,y,w,h,color='auto')=>({type:'rect',x,y,w,h,color}),ci=(x,y,r,color='auto')=>({type:'circle',x,y,r,color}),cu=(pts,color='auto')=>({type:'curve',pts,color});
+const fm=n=>String(+(+n).toFixed(3)).replace('.',',').replace('-','−');
+const co=m=>m?(/^\+?$/.test(m[1])?1:m[1]==='-'?-1:parseFloat(m[1])):0;
+const binom=()=>({title:'Binomische Formeln',steps:[
+{speech:'Binomische Formeln helfen dir, Klammern mit zwei Summanden schnell auszumultiplizieren. Es gibt drei davon.',draw:[tx(40,20,'Binomische Formeln','#ffd54a',44),ln(40,76,520,76,'#ffd54a')]},
+{speech:'Die erste binomische Formel: a plus b in Klammern zum Quadrat ergibt a Quadrat plus zwei a b plus b Quadrat. Im Bild siehst du ein großes Quadrat mit Seite a plus b. Es besteht aus einem Quadrat a mal a, einem Quadrat b mal b und zwei gleichen Rechtecken a mal b.',draw:[tx(40,110,'1.  (a + b)² = a² + 2ab + b²','#5ac8fa',34),rc(40,170,220,220),ln(190,170,190,390),ln(40,320,260,320),tx(95,230,'a²','auto',30),tx(200,230,'ab','auto',24),tx(95,340,'ab','auto',24),tx(200,340,'b²','auto',24)]},
+{speech:'Die zweite binomische Formel: a minus b zum Quadrat ergibt a Quadrat minus zwei a b plus b Quadrat. Achtung: Das Plus vor b Quadrat bleibt, weil minus mal minus plus ergibt.',draw:[tx(40,430,'2.  (a − b)² = a² − 2ab + b²','#34c759',34)]},
+{speech:'Die dritte binomische Formel: a plus b mal a minus b ergibt a Quadrat minus b Quadrat. Hier fällt der Mittelterm weg, weil sich plus a b und minus a b aufheben.',draw:[tx(40,500,'3.  (a + b)(a − b) = a² − b²','#ff6b6b',34)]},
+{speech:'Jetzt Beispiele. Erstens: x plus 3 zum Quadrat ist x Quadrat plus 6 x plus 9. Zweitens: 2 x minus 5 zum Quadrat ist 4 x Quadrat minus 20 x plus 25. Drittens: x plus 4 mal x minus 4 ist x Quadrat minus 16.',draw:[tx(40,580,'Beispiele','#ffd54a',36),ln(40,630,260,630,'#ffd54a'),tx(40,650,'(x + 3)² = x² + 6x + 9'),tx(40,700,'(2x − 5)² = 4x² − 20x + 25'),tx(40,750,'(x + 4)(x − 4) = x² − 16')]},
+{speech:'Merke dir: Bei der ersten und zweiten Formel gibt es einen Mittelterm, bei der dritten nicht.',draw:[tx(50,815,'Merke: 3. Formel hat keinen Mittelterm!','#ffd54a',28),rc(30,805,560,56,'#ffd54a')]}]});
+const linear=(a,b,c)=>{const x=(c-b)/a,A=a===1?'':fm(a);return{title:'Lineare Gleichung lösen',steps:[
+{speech:'Wir lösen eine lineare Gleichung. Das Ziel ist, x allein auf eine Seite zu bringen.',draw:[tx(40,20,'Lineare Gleichung','#ffd54a',40),tx(40,100,`${A}x ${b?(b<0?'−':'+')+' '+fm(Math.abs(b)):''} = ${fm(c)}`,'#5ac8fa',44)]},
+...(b?[{speech:`Zuerst ${b<0?'addieren':'subtrahieren'} wir ${fm(Math.abs(b))} auf beiden Seiten.`,draw:[tx(40,180,`| ${b<0?'+':'−'} ${fm(Math.abs(b))}`,'#ff6b6b',34),tx(40,240,`${A}x = ${fm(c-b)}`,'auto',40)]}]:[]),
+...(a!==1?[{speech:`Dann teilen wir beide Seiten durch ${fm(a)}.`,draw:[tx(40,320,`| : ${fm(a)}`,'#ff6b6b',34)]}]:[]),
+{speech:`Das Ergebnis lautet x gleich ${fm(x)}.`,draw:[tx(40,380,`x = ${fm(x)}`,'#34c759',48),rc(30,372,260,70,'#34c759')]},
+{speech:'Zur Kontrolle machen wir die Probe: Wir setzen das Ergebnis in die Gleichung ein.',draw:[tx(40,480,'Probe:','#ffd54a',34),tx(40,530,`${fm(a)} · ${fm(x)} ${b<0?'−':'+'} ${fm(Math.abs(b))} = ${fm(a*x+b)}  ✓`,'auto',34)]}]}};
+const quad=(a,b,c)=>{const f=x=>a*x*x+b*x+c,O=[720,330],u=34,t=(v,s)=>v?(v>0?' + ':' − ')+(Math.abs(v)===1&&s?'':fm(Math.abs(v)))+s:'';
+ const fx='f(x) = '+(a===1?'':a===-1?'−':fm(a))+'x²'+t(b,'x')+t(c,'').replace(/^( [+−] )1?$/,'$1'+fm(Math.abs(c)));
+ const xv=-b/(2*a),yv=f(xv),D=b*b-4*a*c,pts=[];for(let x=-6;x<=6.01;x+=.1){const y=f(x);if(Math.abs(y)<=7)pts.push([O[0]+x*u,O[1]-y*u])}
+ const rt=[];if(D>=0){const s=Math.sqrt(D);rt.push((-b+s)/(2*a));if(D>0)rt.push((-b-s)/(2*a))}
+ return{title:'Quadratische Funktion',steps:[
+ {speech:`Wir betrachten die quadratische Funktion ${fx.replace('²',' Quadrat')}. Ihr Graph ist eine Parabel, nach ${a>0?'oben':'unten'} geöffnet.`,draw:[tx(40,20,'Quadratische Funktion','#ffd54a',40),tx(40,90,fx,'#5ac8fa',38)]},
+ {speech:'Zuerst zeichnen wir das Koordinatensystem.',draw:[ln(O[0]-215,O[1],O[0]+215,O[1]),ln(O[0],O[1]+245,O[0],O[1]-245),tx(O[0]+195,O[1]+8,'x','auto',22),tx(O[0]+10,O[1]-245,'y','auto',22)]},
+ {speech:'Wir berechnen eine Wertetabelle für einige x-Werte.',draw:[-2,-1,0,1,2].map((x,i)=>tx(40,160+i*50,`x = ${x}  →  f(x) = ${fm(f(x))}`,'auto',28))},
+ {speech:'Jetzt verbinden wir die Punkte zur Parabel.',draw:pts.length>1?[cu(pts,'#34c759')]:[]},
+ {speech:`Der Scheitelpunkt liegt bei x gleich ${fm(xv)} und y gleich ${fm(yv)}.`,draw:[tx(40,430,`Scheitel S(${fm(xv)} | ${fm(yv)})`,'#ff6b6b',30),...(Math.abs(xv)<=6&&Math.abs(yv)<=7?[ci(O[0]+xv*u,O[1]-yv*u,7,'#ff6b6b')]:[])]},
+ {speech:rt.length?`Die Nullstellen sind ${rt.map(fm).join(' und ')}.`:'Es gibt keine Nullstellen, denn die Diskriminante ist negativ.',draw:[tx(40,490,rt.length?'Nullstellen: '+rt.map((r,i)=>`x${i?'₂':'₁'} = ${fm(r)}`).join(',  '):'Keine Nullstellen (D < 0)','#ffd54a',30),...rt.filter(r=>Math.abs(r)<=6).map(r=>ci(O[0]+r*u,O[1],7,'#ffd54a'))]}]}};
+const photo=()=>{const rays=[];for(let i=0;i<8;i++){const q=i*Math.PI/4;rays.push(ln(120+70*Math.cos(q),170+70*Math.sin(q),120+95*Math.cos(q),170+95*Math.sin(q),'#ffd54a'))}
+ return{title:'Fotosynthese',steps:[
+ {speech:'Bei der Fotosynthese stellen Pflanzen aus Licht, Wasser und Kohlenstoffdioxid Traubenzucker und Sauerstoff her.',draw:[tx(40,20,'Fotosynthese','#34c759',44),ln(40,76,380,76,'#34c759')]},
+ {speech:'Die Sonne liefert die Energie in Form von Licht.',draw:[ci(120,170,50,'#ffd54a'),...rays,ln(190,210,400,275,'#ffd54a'),tx(240,200,'Licht','#ffd54a',28)]},
+ {speech:'Das Blatt enthält Chloroplasten mit dem grünen Farbstoff Chlorophyll. Dort läuft die Fotosynthese ab.',draw:[cu([[420,300],[500,240],[620,235],[720,290],[640,360],[520,365],[420,300]],'#34c759'),ln(430,300,690,292,'#34c759')]},
+ {speech:'Kohlenstoffdioxid wird aus der Luft aufgenommen, Wasser kommt über die Wurzeln, und Sauerstoff wird abgegeben.',draw:[tx(450,120,'CO₂','#ff6b6b',32),ln(500,165,520,230,'#ff6b6b'),tx(440,430,'H₂O','#5ac8fa',32),ln(500,425,520,370,'#5ac8fa'),tx(740,150,'O₂','#34c759',32),ln(700,235,745,190,'#34c759')]},
+ {speech:'Als Gleichung: 6 Kohlenstoffdioxid plus 6 Wasser plus Licht ergibt Glucose plus 6 Sauerstoff.',draw:[tx(40,520,'6 CO₂ + 6 H₂O + Licht → C₆H₁₂O₆ + 6 O₂','auto',32),rc(30,510,760,56,'#ffd54a')]},
+ {speech:'Die Glucose dient der Pflanze als Energiespeicher und Baustoff.',draw:[tx(40,610,'Glucose = Energiespeicher der Pflanze','#34c759',28)]}]}};
+const generic=q=>({title:q.slice(0,40),steps:[
+ {speech:`Wir schauen uns das Thema ${q} an.`,draw:[tx(40,20,q.slice(0,34),'#ffd54a',42),ln(40,76,500,76,'#ffd54a')]},
+ {speech:'Für ausführliche Erklärungen zu beliebigen Themen brauchst du in den Einstellungen einen Gemini API-Key. Offline kann ich Binomische Formeln, lineare Gleichungen, Parabeln und Fotosynthese erklären.',draw:[tx(40,120,'Offline-Themen:','#5ac8fa',32),tx(40,170,'• Binomische Formeln','auto',28),tx(40,215,'• Gleichungen wie 3x − 5 = 10','auto',28),tx(40,260,'• Parabeln wie f(x) = x² − 4','auto',28),tx(40,305,'• Fotosynthese','auto',28)]}]});
+function localSolve(q,strict){const s=q.toLowerCase().replace(/\s/g,'').replace(/[−–]/g,'-').replace(/²/g,'^2').replace(/,/g,'.').replace(/[·*]/g,'');
+ if(/binom/.test(s))return binom();if(/foto|photosyn/.test(s))return photo();
+ if(/x\^2/.test(s)){const rhs=s.split('=').pop(),a=co(rhs.match(/([+-]?\d*\.?\d*)x\^2/)),r2=rhs.replace(/[+-]?\d*\.?\d*x\^2/,''),b=co(r2.match(/([+-]?\d*\.?\d*)x/)),r3=r2.replace(/[+-]?\d*\.?\d*x/,'');if(a)return quad(a,b,parseFloat(r3)||0)}
+ const m=s.match(/(-?\d*\.?\d*)x([+-]\d+\.?\d*)?=(-?\d+\.?\d*)/);if(m){const a=co([0,m[1]]);if(a)return linear(a,parseFloat(m[2]||0),parseFloat(m[3]))}
+ return strict?null:generic(q)}
+/* ---------- Gemini ---------- */
+const SYS='Du bist Knowie, ein freundlicher Lern-Whiteboard-Tutor. Antworte NUR mit JSON: {"title":string,"steps":[{"speech":string,"draw":[actions]}]}. 4 bis 8 Schritte, jede "speech" sind 1-3 deutsche Sätze zum Vorlesen (ohne Sonderzeichen oder Formelsymbole, Formeln ausgesprochen). Zeichenaktionen für die Tafel: Koordinaten x 0-1000, y beginnt bei 0 und geht nach unten (insgesamt max. 1400); Schritte nacheinander ohne Überlappung anordnen. Typen: {"type":"text","x","y","text","color","size"(24-44)}, {"type":"rect","x","y","w","h","color"}, {"type":"line","x1","y1","x2","y2","color"}, {"type":"circle","x","y","r","color"}, {"type":"curve","pts":[[x,y],...],"color"}. Farben: "auto","#ffd54a","#5ac8fa","#34c759","#ff6b6b". Schreibe Formeln als Unicode (², ₂, →, −), niemals LaTeX. Ist ein Bild/eine Tafel beigefügt, analysiere sie und löse bzw. erkläre die Aufgabe Schritt für Schritt. Jeder Schritt hat mindestens eine Zeichenaktion.';
+let pp;const loadPuter=()=>window.puter?Promise.resolve():(pp=pp||new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://js.puter.com/v2/';s.onload=ok;s.onerror=()=>{pp=null;no(new Error('Puter nicht erreichbar'))};document.head.appendChild(s)}));
+async function puterAsk(q,solve){if(!window.puter)await loadPuter();
+ const img=(solve||S.items.some(i=>i.k==='img'))?snap():null,o={model:'google/gemini-2.5-flash',max_tokens:8192};
+ const r=await(img?puter.ai.chat(SYS+'\n\nAufgabe: '+q,img,o):puter.ai.chat([{role:'system',content:SYS},{role:'user',content:q}],o));
+ const c=r&&r.message&&r.message.content,t=typeof r==='string'?r:Array.isArray(c)?c.map(x=>x.text||'').join(''):c||(r&&r.text)||String(r);
+ const m=t.match(/\{[\s\S]*\}/),L=JSON.parse(m?m[0]:t);if(!Array.isArray(L.steps)||!L.steps.length)throw new Error('Antwort unvollständig');return L}
+const MODELS=['gemini-2.5-flash','gemini-2.5-flash-lite','gemini-3.1-flash-lite'];
+async function gemini(q,solve){const parts=[{text:q}];if(solve||S.items.some(i=>i.k==='img')){const d=snap();if(d)parts.push({inlineData:{mimeType:'image/jpeg',data:d.split(',')[1]}})}
+ let r,j,err;for(const m of MODELS){const gc={maxOutputTokens:8192,temperature:.4,responseMimeType:'application/json'};if(m.startsWith('gemini-2.5'))gc.thinkingConfig={thinkingBudget:0};
+  r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+m+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':S.key},body:JSON.stringify({systemInstruction:{parts:[{text:SYS}]},contents:[{role:'user',parts}],generationConfig:gc})});
+  j=await r.json().catch(()=>({}));if(r.ok)break;
+  err=j.error?.message||('HTTP '+r.status);if(![429,404,503].includes(r.status))throw new Error(err)}
+ if(!r.ok)throw new Error('Tageslimit/Fehler bei allen Modellen: '+String(err).slice(0,80));
+ const t=(j.candidates?.[0]?.content?.parts||[]).map(p=>p.text||'').join('').replace(/^\s*```(json)?|```\s*$/g,'').trim();
+ const L=JSON.parse(t);if(!Array.isArray(L.steps)||!L.steps.length)throw new Error('Antwort unvollständig');return L}
+async function ask(q,solve){S.stopAll();toast('Knowie denkt nach…',60000);let L=null;
+ if(S.key){try{L=await gemini(q,solve)}catch(e){toast('Gemini: '+String(e.message).slice(0,90)+' – lokaler Solver',4500)}}
+ else if(solve||!localSolve(q,true)){try{L=await puterAsk(q,solve)}catch(e){toast('Gratis-KI: '+String((e&&(e.message||(e.error&&e.error.message)))||e).slice(0,90)+' – lokaler Solver',4500)}}
+ if(!L){if(solve){const t=S.items.filter(i=>i.k==='text').map(i=>i.s).join(' ');L=t&&localSolve(t,true);if(!L){toast(S.key?'Konnte die Tafel nicht lösen.':'Ohne API-Key kann ich nur getippte Gleichungen/Themen auf der Tafel lösen. Trage einen Gemini-Key ein, um Handschrift und Bilder zu lesen.',5000);return}}else L=localSolve(q)}
+ $('#toast').style.display='none';play(L)}
+/* ---------- Wiedergabe ---------- */
+const gate=async id=>{while(S.paused&&S.run===id)await new Promise(r=>setTimeout(r,100));if(S.run!==id)throw 0};
+async function timer(ms,id){let a=0,l=performance.now();while(a<ms){await new Promise(requestAnimationFrame);await gate(id);const n=performance.now();a+=Math.min(50,n-l);l=n}}
+function say(t,id){const est=Math.max(900,t.length*62)/S.speed;if(!t)return timer(300,id);if(!S.sound||!('speechSynthesis' in window))return timer(est,id);
+ return new Promise(res=>{const u=new SpeechSynthesisUtterance(t);u.lang='de-DE';u.rate=S.speed;const v=speechSynthesis.getVoices().find(v=>v.lang&&v.lang.startsWith('de'));if(v)u.voice=v;u.onend=u.onerror=()=>res();speechSynthesis.speak(u);setTimeout(res,est*3+3000)})}
+const dens=(p,s=8)=>{const o=[p[0]];for(let i=1;i<p.length;i++){const a=p[i-1],b=p[i],n=Math.max(1,Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/s));for(let k=1;k<=n;k++)o.push([a[0]+(b[0]-a[0])*k/n,a[1]+(b[1]-a[1])*k/n])}return o};
+const colr=c=>/^#[0-9a-f]{3,8}$/i.test(c)?c:'auto';
+function norm(a,oy){if(!a||typeof a!=='object')return null;const N=v=>+v||0,c=colr(a.color),t=a.type;
+ if(t==='text')return{k:'text',x:N(a.x),y:N(a.y)+oy,s:String(a.text??''),c,size:Math.max(14,Math.min(80,+a.size||28)),prog:0};
+ let p;if(t==='line')p=[[N(a.x1),N(a.y1)],[N(a.x2),N(a.y2)]];
+ else if(t==='rect'){const x=N(a.x),y=N(a.y),w=N(a.w),h=N(a.h);p=[[x,y],[x+w,y],[x+w,y+h],[x,y+h],[x,y]]}
+ else if(t==='circle'){p=[];for(let i=0;i<=48;i++){const q=i/48*6.2832;p.push([N(a.x)+N(a.r)*Math.cos(q),N(a.y)+N(a.r)*Math.sin(q)])}}
+ else if(t==='curve'&&Array.isArray(a.pts))p=a.pts.filter(Array.isArray).map(q=>[N(q[0]),N(q[1])]);else return null;
+ if(p.length<2)return null;return{k:'path',pts:dens(p).map(q=>[q[0],q[1]+oy]),c,w:3,prog:0}}
+async function anim(it,id){const len=it.k==='text'?it.s.length*45:Math.min(1800,250+it.pts.length*14),dur=Math.max(150,len/S.speed);let a=0,l=performance.now();
+ while(it.prog<1){await new Promise(requestAnimationFrame);await gate(id);const n=performance.now();a+=Math.min(50,n-l);l=n;it.prog=Math.min(1,a/dur);
+  S.focus=it.k==='text'?[it.x+it.s.length*it.size*.27*it.prog,it.y]:it.pts[Math.min(it.pts.length-1,Math.floor(it.pts.length*it.prog))];dirty=1}}
+async function drawAll(list,id){for(const it of list){await gate(id);S.items.push(it);await anim(it,id)}}
+async function play(L){S.stopAll();const id=S.run;S.last=L;S.playing=true;ui();
+ const oy=S.items.length?bounds().y2+90:40;if(!S.items.length)S.cam.z=Math.max(.5,Math.min(1,innerWidth/1000));
+ if(/^Board \d+$/.test(S.cur.title)&&L.title){S.cur.title=String(L.title).slice(0,40);$('#brd').textContent=S.cur.title+' ▾'}
+ try{for(let i=0;i<L.steps.length;i++){const s=L.steps[i]||{};const sb=$('#sub');sb.textContent=`Schritt ${i+1}/${L.steps.length} · ${s.speech||''}`;sb.style.display='block';
+  const acts=(Array.isArray(s.draw)?s.draw:[]).map(a=>norm(a,oy)).filter(Boolean);
+  await Promise.all([say(String(s.speech||''),id),drawAll(acts,id)]);await timer(350,id)}}catch(e){if(e!==0)console.error(e)}
+ if(S.run===id){S.playing=false;S.focus=null;$('#sub').style.display='none';ui();save()}}
+S.stopAll=()=>{S.run++;try{speechSynthesis.cancel()}catch(e){}S.paused=false;S.playing=false;S.focus=null;$('#sub').style.display='none';ui()};
+$('#pl').onclick=()=>{if(S.playing){S.paused=!S.paused;try{speechSynthesis[S.paused?'pause':'resume']()}catch(e){}ui()}else if(S.last)play(S.last);else toast('Stelle Knowie zuerst eine Frage')};
+$('#snd').onclick=()=>{S.sound=!S.sound;if(!S.sound)try{speechSynthesis.cancel()}catch(e){}ui();setS()};
+$('#spd').onclick=()=>{const a=[1,1.25,1.5,.75];S.speed=a[(a.indexOf(S.speed)+1)%4];ui();setS()};
+$('#fol').onclick=()=>{S.follow=!S.follow;ui();setS()};
+/* ---------- Senden, Mikro, Chips ---------- */
+function send(){const q=$('#q').value.trim();if(!q)return;$('#q').value='';$('#q').blur();ask(q,false)}
+$('#send').onclick=send;$('#q').onkeydown=e=>{if(e.key==='Enter')send()};
+$('#mic').onclick=()=>{const R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R)return toast('Spracheingabe nicht verfügbar');const r=new R();r.lang='de-DE';r.onresult=e=>{$('#q').value=e.results[0][0].transcript;send()};r.onerror=()=>toast('Mikrofon nicht verfügbar');try{r.start();toast('Ich höre zu…')}catch(e){}};
+[['✨ Tafel lösen',1],['Binomische Formeln'],['2x + 7 = 19'],['Parabel f(x) = x² - 4'],['Fotosynthese']].forEach(([t,s])=>{const b=document.createElement('button');b.className='chip';b.textContent=t;b.onclick=()=>s?ask('Löse die Aufgabe auf der Tafel Schritt für Schritt.',true):ask(t,false);$('#chips').appendChild(b)});
+/* ---------- Einstellungen / UI ---------- */
+function setS(){try{LS.setItem('knowie.set',JSON.stringify({dark:dk(),speed:S.speed,sound:S.sound,follow:S.follow,pencil:S.pencil}))}catch(e){}}
+function ui(){$('#pl').textContent=S.playing&&!S.paused?'⏸':'▶';$('#snd').textContent=S.sound?'🔊':'🔇';$('#spd').textContent=S.speed+'x';$('#fol').classList.toggle('on',S.follow);$('#pen').classList.toggle('on',S.pencil);
+ $('#ponly').textContent='☝︎ Pencil Only: '+(S.pencil?'an':'aus');$('#ponly').classList.toggle('on',S.pencil);
+ document.querySelectorAll('#tools [data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t===S.tool));document.querySelectorAll('#wid [data-w]').forEach(b=>b.classList.toggle('on',+b.dataset.w===S.w));
+ document.querySelectorAll('.sw').forEach(s=>s.classList.toggle('on',s.dataset.c===S.color));cv.style.cursor=S.tool==='eraser'?'cell':S.tool==='text'?'text':'crosshair'}
+$('#set').onclick=()=>{$('#key').value=S.key;$('#dlg').showModal()};
+$('#ok').onclick=()=>{S.key=$('#key').value.trim();try{LS.setItem('knowie.key',S.key)}catch(e){}$('#dlg').close();toast(S.key?'API-Key gespeichert (nur lokal)':'Kein Key: Offline-Solver aktiv')};
+$('#pt').onclick=()=>{loadPuter().then(()=>puter.auth.signIn()).then(()=>toast('Gratis-KI verbunden')).catch(e=>toast('Puter: '+String((e&&e.message)||e).slice(0,80)))};
+$('#thm').onclick=()=>{DOC.classList.toggle('dark');document.querySelector('meta[name=theme-color]').content=bg();dirty=1;setS()};
+/* ---------- PWA: Manifest & Icon ---------- */
+(function(){try{const c=document.createElement('canvas');c.width=c.height=180;const x=c.getContext('2d');const gr=x.createLinearGradient(0,0,180,180);gr.addColorStop(0,'#7c8cff');gr.addColorStop(1,'#34c759');x.fillStyle=gr;x.fillRect(0,0,180,180);x.fillStyle='#fff';x.font='bold 120px sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('K',90,98);
+ const ic=c.toDataURL('image/png');$('#ico').href=ic;
+ const m={name:'Knowie',short_name:'Knowie',display:'standalone',orientation:'any',background_color:'#14171c',theme_color:'#14171c',start_url:location.href.split('#')[0],icons:[{src:ic,sizes:'180x180',type:'image/png'}]};
+ const l=document.createElement('link');l.rel='manifest';l.href=URL.createObjectURL(new Blob([JSON.stringify(m)],{type:'application/manifest+json'}));document.head.appendChild(l)}catch(e){}})();
+/* ---------- Start ---------- */
+(function init(){const s=ld('knowie.set',{});if(s.dark===false)DOC.classList.remove('dark');if(s.speed)S.speed=s.speed;if(s.sound===false)S.sound=false;if(s.follow===false)S.follow=false;if(s.pencil)S.pencil=true;
+ try{S.key=LS.getItem('knowie.key')||''}catch(e){}
+ if(!S.key)loadPuter().catch(()=>{});S.boards=ld('knowie.boards',[]);rs();ui();requestAnimationFrame(loop);
+ if(!S.boards.length)newBoard();else{const id=+LS.getItem('knowie.cur');openBoard(S.boards.find(b=>b.id===id)||S.boards[0])}
+ document.querySelector('meta[name=theme-color]').content=bg();
+ if('speechSynthesis' in window)speechSynthesis.getVoices()})();
+</script>
+</body>
+</html>
